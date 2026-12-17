@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SELAH // Sinal interceptado</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000000;color:#ffffff;min-height:100svh;display:flex;flex-direction:column;font:13px 'Courier New',monospace}
+body>canvas,body:after{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+body:after{content:'';z-index:3;background:repeating-linear-gradient(transparent 0 3px,#0002 3px 4px)}
+header,footer{display:flex;justify-content:space-between;align-items:center;padding:22px 5%;letter-spacing:2px;font-size:11px;background:#080808dc;border-bottom:1px solid #333333}header b{font:bold 18px monospace;color:white;letter-spacing:3px}span{color:#ffffff}footer{border:0;border-top:1px solid #333333;color:#bbbbbb}
+main{margin:auto;text-align:center;padding:32px 0;width:100%;background:radial-gradient(ellipse closest-side,#19191980,transparent)}
+.templo{width:min(100%,600px);height:clamp(235px,35svh,420px);position:relative;margin:auto;mix-blend-mode:screen}
+#c{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;filter:grayscale(1) invert(1) contrast(1.32)}
+#c:active{cursor:grabbing}
+#pausa{position:absolute;right:4%;bottom:0;width:auto;background:#0009;border:1px solid #666;color:white;font:11px monospace;padding:7px;letter-spacing:1px}
+#pausa:hover{background:#333}
+#c.static{background:center/contain no-repeat url(templo.png);filter:none;cursor:auto}
+main{padding:12px 0 22px}
+main h1{font-size:clamp(30px,8vw,94px);margin:10px 0 14px}
+main section{margin-top:22px}
+@keyframes jump{47%,50%{transform:none}48%{transform:translateX(-6px) skewX(6deg)}49%{transform:translateX(7px)}}
+h1{position:relative;color:#ffffff;font:1000 clamp(32px,8.6vw,126px)/1 Arial,sans-serif;letter-spacing:-.06em;margin:24px 0 16px;transform:scaleX(.88);text-shadow:4px 0 #666666,-3px 0 #333333}
+h1:after{content:attr(data-t);position:absolute;inset:0;clip-path:polygon(0 28%,100% 28%,100% 35%,0 35%,0 68%,100% 68%,100% 71%,0 71%);transform:translateX(-9px);animation:jump 3s steps(1) infinite}
+aside{letter-spacing:3px;font-weight:bold;font-size:clamp(10px,1.3vw,14px)}
+section{width:min(90%,540px);margin:32px auto 0;border:1px solid #666666;text-align:left;background:#090909ed;box-shadow:0 0 44px #ffffff16}
+nav{background:#222222;padding:10px 16px;letter-spacing:2px;font-size:11px}nav b{float:right}
+article{padding:18px 20px;color:#dddddd;line-height:1.8;min-height:108px}
+button,a{display:block;width:100%;border:0;background:#ffffff;color:#000000;font:bold 14px monospace;padding:17px;letter-spacing:2px;cursor:pointer;text-align:center;text-decoration:none}button:hover,a:hover{background:#fff}button:disabled{background:#444444;color:white}
+i{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+@media(max-width:560px){header,footer{letter-spacing:1px;font-size:10px}article{font-size:12px;padding:16px 12px}aside{letter-spacing:1px}h1{font-size:9vw}}
+@media(prefers-reduced-motion:reduce){*,:after{animation:none!important}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<header><b><span>///</span> SELAH</b><div>● CONEXÃO INSTÁVEL</div></header>
+<main>
+<div class="templo"><canvas id="c" aria-label="Templo de partículas em 3D. Arraste para girar."></canvas><button id="pausa">Pausar giro</button></div>
+<h1 data-t="SISTEMA INVADIDO">SISTEMA INVADIDO</h1>
+<aside>⚠ &nbsp; ACESSO NÃO AUTORIZADO DETECTADO &nbsp; ⚠</aside>
+<section><nav>&gt;_ TERMINAL // 01 <b>▪ ▪ ▪</b></nav>
+<article aria-live="polite"></article>
+<button></button></section>
+</main>
+<footer>SELAH_OS v.1.0 <time></time><span>ERR_403</span></footer>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),motion=!matchMedia('(prefers-reduced-motion:reduce)').matches
+let drops=[]
+function resize(){c.width=innerWidth;c.height=innerHeight;drops=Array.from({length:Math.ceil(c.width/16)},()=>Math.random()*(c.height+450))}
+function draw(){
+g.clearRect(0,0,c.width,c.height);g.font='12px monospace'
+drops.forEach((y,i)=>{
+let x=i*16,edge=Math.abs(x/c.width-.5)*2
+for(let j=0;j<30;j++){
+g.fillStyle='rgba(255,255,255,'+((.035+.24*edge**3)*(1-j/30))+')'
+g.fillText('01A94FE7'[Math.floor(Math.random()*8)],x,y-j*16)}
+drops[i]=(y+4+i%5)%(c.height+480)})
+if(Math.random()<.22){g.fillStyle='#ffffff22';g.fillRect(0,Math.random()*c.height,c.width,3)}}
+resize();draw();onresize=()=>{resize();draw()};if(motion)setInterval(draw,110)
+function clock(){$('time').textContent=new Date().toISOString().slice(11,19)+' UTC'}clock();setInterval(clock,1000)
+const log=$('article'),btn=$('section button'),coord='-8.111981, -34.9071301'
+function start(){
+log.innerHTML='<span>&gt;</span> Conexão interceptada.<br><span>&gt;</span> Arquivo encontrado: catedral.enc<br><span>&gt;</span> Aguardando comando... <i>█</i>'
+btn.textContent='[ DECODIFICAR SINAL ]';btn.disabled=false;btn.onclick=decode}
+function decode(){
+btn.disabled=true;let p=0
+let timer=setInterval(()=>{
+p+=5;btn.textContent='DECODIFICANDO '+p+'%'
+log.innerHTML='<span>&gt;</span> Lendo catedral.enc<br>'+Math.random().toString(16).slice(2).toUpperCase()+' // '+Math.random().toString(16).slice(2)+'<br><span>'+ '█'.repeat(p/5)+'░'.repeat(20-p/5)+'</span>'
+if(p===100){
+clearInterval(timer)
+log.innerHTML='<span>&gt; MENSAGEM RECUPERADA</span><br>Catedral da Reconciliação · Recife, PE<br>'+(coord?coord:'Coordenadas ausentes. Sinal perdido.')
+if(coord)log.innerHTML+='<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coord)+'">ABRIR MAPA ↗</a>'
+btn.disabled=false;btn.textContent='[ REINICIAR TERMINAL ]';btn.onclick=start}
+},motion?85:5)}
+start()
+</script><script src="three.js"></script><script>
+(function(){
+const canvas=document.getElementById('c');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true});}catch(e){canvas.className='static';document.getElementById('pausa').hidden=true;return;}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.setClearColor(0xe2e3e9,1);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(22,1,1,200),templo=new THREE.Group();
+scene.add(templo);
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+
+const comum=`
+const vec3 BG=vec3(.886,.890,.914);
+vec3 laranja=vec3(1.,.43,.22), azul=vec3(.20,.27,.66), noite=vec3(.07,.09,.27);`;
+
+/* superfícies: degradê por altura; o lado virado para a direita acende em laranja */
+const solido=new THREE.ShaderMaterial({
+ vertexShader:`varying vec3 w,n;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*viewMatrix*p;}`,
+ fragmentShader:comum+`varying vec3 w,n;
+ void main(){
+  float quente=smoothstep(-.55,.75,n.x);
+  float base=1.-smoothstep(2.0,5.6,w.y);
+  vec3 c=mix(noite,azul,.25+.45*max(n.y,0.)+.3*max(-n.x,0.));
+  c=mix(c,laranja,base*(.4+.6*quente));
+  c+=vec3(1.,.72,.55)*base*pow(.5+.5*sin((w.x+w.z)*17.),8.)*.35;
+  c*=.82+.22*abs(n.z)+.12*max(n.y,0.);
+  c=mix(c,BG,1.-smoothstep(-.5,2.3,w.y));
+  gl_FragColor=vec4(c,1.);}`});
+
+function caixa(x,y,z,a,b,c){const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),solido);m.position.set(x,y,z);templo.add(m);return m;}
+const NX=11,NZ=8,DX=(NX-1)/2,DZ=(NZ-1)/2,H=4.1;
+/* degraus */
+for(let i=0;i<3;i++)caixa(0,.12+i*.22,0,2*DX+2-i*.3,.22,2*DZ+2-i*.3);
+/* colunas caneladas */
+const fuste=new THREE.CylinderGeometry(.24,.31,H,40,1,false);
+const fp=fuste.attributes.position;
+for(let i=0;i<fp.count;i++){const x=fp.getX(i),z=fp.getZ(i),a=Math.atan2(z,x),k=1-.09*(.5-.5*Math.cos(a*20));fp.setX(i,x*k);fp.setZ(i,z*k);}
+const fusteF=fuste.toNonIndexed();fusteF.computeVertexNormals();
+function coluna(x,z){const m=new THREE.Mesh(fusteF,solido);m.position.set(x,.67+H/2,z);templo.add(m);caixa(x,.67+H+.07,z,.68,.14,.68);}
+for(let i=0;i<NX;i++){coluna(i-DX,-DZ);coluna(i-DX,DZ);}
+for(let j=1;j<NZ-1;j++){coluna(-DX,j-DZ);coluna(DX,j-DZ);}
+caixa(0,.67+H/2,0,2*DX-2.2,H,2*DZ-2.2); /* cela interna */
+/* entablamento, tríglifos e cornija */
+const T=.67+H+.14;
+caixa(0,T+.22,0,2*DX+.65,.44,2*DZ+.65);
+caixa(0,T+.69,0,2*DX+.55,.5,2*DZ+.55);
+caixa(0,T+1.02,0,2*DX+1.05,.16,2*DZ+1.05);
+for(let x=-DX;x<=DX+.01;x+=.5)for(const l of[-1,1])caixa(x,T+.69,l*(DZ+.31),.17,.48,.1);
+for(let z=-DZ;z<=DZ+.01;z+=.5)for(const l of[-1,1])caixa(l*(DX+.31),T+.69,z,.1,.48,.17);
+/* telhado, frontões e telhas */
+const Y=T+1.1,AL=1.55,W=DZ+.52,L=DX+.52;
+const forma=new THREE.Shape();forma.moveTo(-W,0);forma.lineTo(W,0);forma.lineTo(0,AL);forma.closePath();
+const tel=new THREE.ExtrudeGeometry(forma,{depth:2*L-.5,bevelEnabled:false});
+const t=new THREE.Mesh(tel,solido);t.rotation.y=Math.PI/2;t.position.set(-L+.25,Y,0);templo.add(t);
+const ang=Math.atan2(AL,W),comp=Math.hypot(W,AL);
+for(const l of[-1,1]){
+ for(let x=-L;x<=L+.01;x+=.34){const m=caixa(x,Y+AL/2+.06,l*W/2,.1,.09,comp);m.rotation.x=l*ang;}
+ for(const e of[-1,1]){const m=caixa(e*L,Y+AL/2+.08,l*W/2,.26,.2,comp+.15);m.rotation.x=l*ang;
+  caixa(e*L,Y+.2,l*W,.3,.5,.3).rotation.y=.78;}
+}
+for(const e of[-1,1]){
+ caixa(e*L,Y+AL+.35,0,.22,.55,.22).rotation.x=.78;
+ /* esculturas do frontão */
+ for(let z=-W+.7;z<W-.6;z+=.34){const h=Math.max(.18,(AL*(1-Math.abs(z)/W)-.22)*(.65+.35*rnd()));
+  caixa(e*(L-.18),Y+h/2,z,.16,h,.17);
+  const c=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),solido);c.position.set(e*(L-.18),Y+h+.05,z);templo.add(c);}
+}
+
+/* fios verticais */
+const tempo={value:0},escala={value:1};
+const pos=[],cor=[];
+const AZ=[.21,.28,.72],LA=[1,.45,.22],RO=[.85,.45,.62];
+function fio(x,z,y0,y1,c,a0,a1){pos.push(x,y0,z,x,y1,z);cor.push(...c,a0,...c,a1);}
+for(let x=-L;x<=L;x+=.21)for(let z=-W;z<=W;z+=.21){
+ if(rnd()<.2)continue;
+ const y=Y+AL*(1-Math.abs(z)/W);
+ fio(x,z,y-.1,y+1.4+Math.pow(rnd(),1.4)*3.6,rnd()<.12?RO:AZ,.95,0);
+}
+/* cortina de luz nas quatro faces */
+function cortina(x,z){const q=rnd();
+ fio(x,z,.1+rnd()*.5,2.4+rnd()*3.2,q<.8?LA:RO,.65*rnd()+.25,0);
+ if(q>.55)fio(x,z,T,Y+1+rnd()*2.5,AZ,.6,0);}
+for(let x=-L;x<=L;x+=.13){cortina(x,DZ+.42);cortina(x,-DZ-.42);}
+for(let z=-W;z<=W;z+=.13){cortina(DX+.42,z);cortina(-DX-.42,z);}
+const gf=new THREE.BufferGeometry();
+gf.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+gf.setAttribute('cor',new THREE.Float32BufferAttribute(cor,4));
+templo.add(new THREE.LineSegments(gf,new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+ vertexShader:`attribute vec4 cor;varying vec4 k;varying float y;void main(){k=cor;y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec4 k;varying float y;void main(){gl_FragColor=vec4(k.rgb,k.a*smoothstep(0.,1.6,y));}`})));
+
+/* partículas: sobem devagar e se dissolvem; brilhos nas colunas; névoa na base */
+function pontos(n,gera,mistura){
+ const p=[],c=[],d=[];
+ for(let i=0;i<n;i++){const g=gera();p.push(...g.p);c.push(...g.c);d.push(g.tam,g.a,g.sobe,rnd());}
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+ geo.setAttribute('cor',new THREE.Float32BufferAttribute(c,3));
+ geo.setAttribute('d',new THREE.Float32BufferAttribute(d,4));
+ const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:mistura||THREE.NormalBlending,uniforms:{tempo,escala},
+  vertexShader:`attribute vec3 cor;attribute vec4 d;uniform float tempo,escala;varying vec4 k;
+  void main(){vec3 p=position;float a=d.y;
+   if(d.z>0.){float f=fract(d.w+tempo*.045);p.y+=f*d.z;a*=smoothstep(0.,.12,f)*(1.-smoothstep(.45,1.,f));}
+   else a*=.65+.35*sin(tempo*1.7+d.w*40.);
+   vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d.x*escala/-v.z;k=vec4(cor,a);}`,
+  fragmentShader:`varying vec4 k;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;gl_FragColor=vec4(k.rgb,k.a*(1.-r*r));}`});
+ const o=new THREE.Points(geo,m);o.frustumCulled=false;templo.add(o);return o;
+}
+pontos(9000,()=>{const x=(rnd()*2-1)*L,z=(rnd()*2-1)*W,q=rnd();
+ return{p:[Math.round(x/.21)*.21,Y+AL*(1-Math.abs(z)/W)+rnd()*.6,Math.round(z/.21)*.21],c:q<.68?AZ:q<.86?RO:LA,tam:.09,a:.95,sobe:1.5+rnd()*3.8};});
+pontos(700,()=>{const f=rnd()<.5,l=rnd()<.5?-1:1,u=rnd()*2-1;
+ return{p:[f?u*L:l*(DX+.5),.8+rnd()*5,f?l*(DZ+.5):u*W],c:[1,.93,.82],tam:.09,a:.9,sobe:0};});
+pontos(420,()=>{const f=rnd()<.5,l=rnd()<.5?-1:1,u=rnd()*2-1,q=rnd();
+ return{p:[f?u*(L+.9):l*(DX+1.1),rnd()*.9,f?l*(DZ+1.1):u*(W+.9)],c:q<.6?[.93,.92,.95]:q<.82?[1,.62,.45]:[.7,.68,.86],tam:1.2+rnd()*1.4,a:.11,sobe:0};});
+
+/* câmera, giro e interação */
+function ajusta(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ renderer.setSize(w,h,false);camera.aspect=w/h;
+ const tg=Math.tan(11*Math.PI/180),dist=Math.max(8.4/tg,8.8/(tg*camera.aspect));
+ const el=17*Math.PI/180;
+ camera.position.set(0,5.2+dist*Math.sin(el),dist*Math.cos(el));camera.lookAt(0,5,0);
+ camera.updateProjectionMatrix();
+ escala.value=h*renderer.getPixelRatio()/(2*tg);
+}
+addEventListener('resize',ajusta);ajusta();
+const botao=document.getElementById('pausa');
+let girando=motion,arrasto=null,antes=performance.now();
+templo.rotation.y=-.72;if(!motion)botao.textContent='Girar';
+botao.onclick=()=>{girando=!girando;botao.textContent=girando?'Pausar giro':'Girar';};
+canvas.onpointerdown=e=>{arrasto=e.clientX;canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=e=>{if(arrasto===null)return;templo.rotation.y+=(e.clientX-arrasto)*.008;arrasto=e.clientX;};
+canvas.onpointerup=canvas.onpointercancel=()=>arrasto=null;
+(function quadro(agora){
+ const dt=Math.min((agora-antes)/1000||0,.05);antes=agora;if(girando)tempo.value+=dt;
+ if(girando&&arrasto===null)templo.rotation.y+=dt*.24;
+ renderer.render(scene,camera);requestAnimationFrame(quadro);
+})(antes);
+})();
+</script></html>
