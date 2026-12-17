@@ -29,6 +29,8 @@ button,a{display:block;width:100%;border:0;background:#ffffff;color:#000000;font
 i{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
 @media(max-width:560px){header,footer{letter-spacing:1px;font-size:10px}article{font-size:12px;padding:16px 12px}aside{letter-spacing:1px}h1{font-size:9vw}}
 @media(prefers-reduced-motion:reduce){*,:after{animation:none!important}}
+form{display:flex;gap:8px}form input{min-width:0;flex:1;background:black;color:white;border:1px solid #777;font:16px monospace;padding:10px}#hint{width:auto;padding:12px;background:#222;color:white;border:1px solid #777}
+.code{border-left:2px solid white;padding:6px 12px;color:white;margin:14px 0;background:#161616;font-size:15px}#msg,#clue{color:white;margin-top:6px}strong{letter-spacing:2px;color:white}section{scroll-margin:12px}
 </style>
 <canvas aria-hidden="true"></canvas>
 <header><b><span>///</span> SELAH</b><div>● CONEXÃO INSTÁVEL</div></header>
@@ -57,10 +59,42 @@ if(Math.random()<.22){g.fillStyle='#ffffff22';g.fillRect(0,Math.random()*c.heigh
 resize();draw();onresize=()=>{resize();draw()};if(motion)setInterval(draw,110)
 function clock(){$('time').textContent=new Date().toISOString().slice(11,19)+' UTC'}clock();setInterval(clock,1000)
 const log=$('article'),btn=$('section button'),coord='-8.111981, -34.9071301'
+const puzzles=[
+ ['Voz entre colunas','Nasço quando você fala e repito o que ouvi. Entre as colunas, volto sem ter boca. Quem sou?','E _ _','Meu nome tem três letras. Você me ouve em cavernas.','ECO'],
+ ['A inscrição','Cada número representa uma letra. Que palavra apareceu na pedra?','12 · 21 · 26','A vale 1, B vale 2 e Z vale 26. A palavra ilumina o caminho.','LUZ'],
+ ['A última transmissão','A palavra que você descobriu iluminou quatro linhas. Que símbolo elas escondem?','Caminhe em silêncio.<br>Repare no início.<br>Una os sinais.<br>Zele pelo segredo.','Leia a primeira letra de cada linha, de cima para baixo.','CRUZ']
+]
+const key='selah.etapa.v1'
+let step=0
+try{step=Number(localStorage.getItem(key))}catch{}
+if(!Number.isInteger(step)||step<0||step>3)step=0
+function save(n){step=n;try{localStorage.setItem(key,n)}catch{}}
+function challenge(){
+ if(step===3){decode();return}
+ const [title,question,code,hint,answer]=puzzles[step]
+ $('nav').textContent='ENIGMA 0'+(step+1)+' / 03   '+ '■'.repeat(step)+'□'.repeat(3-step)
+ log.innerHTML='<strong>'+title.toUpperCase()+'</strong><br>'+question+'<div class="code">'+code+'</div><form><input aria-label="Resposta" placeholder="Digite a resposta" maxlength="40" autocomplete="off" required><button type="button" id="hint">DICA</button></form><div id="clue"></div><div role="status" id="msg"></div>'
+ const field=$('form input')
+ $('#hint').onclick=()=>{$('#clue').textContent=hint}
+ btn.textContent='[ VALIDAR RESPOSTA ]'
+ btn.onclick=()=>$('form').requestSubmit()
+ $('form').onsubmit=e=>{
+  e.preventDefault()
+  const value=field.value.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'').replace(/^(O|A)(?=ECO|LUZ|CRUZ)/,'')
+  if(value!==answer){$('#msg').textContent='× Resposta incorreta. Tente de novo ou use a dica.';field.select();return}
+  save(step+1);challenge()
+ }
+ field.focus({preventScroll:true})
+ $('section').scrollIntoView({block:'nearest'})
+}
 function start(){
-log.innerHTML='<span>&gt;</span> Conexão interceptada.<br><span>&gt;</span> Arquivo encontrado: catedral.enc<br><span>&gt;</span> Aguardando comando... <i>█</i>'
-btn.textContent='[ DECODIFICAR SINAL ]';btn.disabled=false;btn.onclick=decode}
+$('nav').textContent='>_ TERMINAL // 01'
+
+log.innerHTML='<span>&gt;</span> Conexão interceptada.<br><span>&gt;</span> Arquivo encontrado: catedral.enc<br><span>&gt;</span> Três enigmas protegem o destino. <i>█</i>'
+btn.textContent='[ DECODIFICAR SINAL ]';if(step)btn.textContent=step===3?'[ REVELAR DESTINO ]':'[ CONTINUAR • 0'+(step+1)+'/03 ]'
+btn.disabled=false;btn.onclick=challenge}
 function decode(){
+$('nav').textContent='ACESSO LIBERADO // 03 DE 03'
 btn.disabled=true;let p=0
 let timer=setInterval(()=>{
 p+=5;btn.textContent='DECODIFICANDO '+p+'%'
@@ -69,7 +103,7 @@ if(p===100){
 clearInterval(timer)
 log.innerHTML='<span>&gt; MENSAGEM RECUPERADA</span><br>Catedral da Reconciliação · Recife, PE<br>'+(coord?coord:'Coordenadas ausentes. Sinal perdido.')
 if(coord)log.innerHTML+='<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coord)+'">ABRIR MAPA ↗</a>'
-btn.disabled=false;btn.textContent='[ REINICIAR TERMINAL ]';btn.onclick=start}
+btn.disabled=false;btn.textContent='[ REINICIAR TERMINAL ]';btn.onclick=()=>{save(0);start()}}
 },motion?85:5)}
 start()
 </script><script src="three.js"></script><script>
