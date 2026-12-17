@@ -62,11 +62,32 @@ if(Math.random()<.22){g.fillStyle='#ffffff22';g.fillRect(0,Math.random()*c.heigh
 resize();draw();onresize=()=>{resize();draw()};if(motion)setInterval(draw,110)
 function clock(){$('time').textContent=new Date().toISOString().slice(11,19)+' UTC'}clock();setInterval(clock,1000)
 const log=$('article'),btn=$('section button')
-const fragments=['xhwydejb','09/01','Localização desconhecida']
-let stage=0
+const fragments=['█#%░//?!','09/01','Localização desconhecida']
+let stage=0,burst
+const noise=['█#%░//?!','▓?@▌##!░','░█//%?!#','!%█░_#▓?','##░?▓/!█']
+function interfere(){
+ const el=log.querySelector('.noise')
+ if(!el)return
+ let tick=0
+ function shift(){
+  tick++
+  el.textContent=noise[tick%noise.length]
+  el.style.transform=tick%4===0?'none':'translateX('+((tick%3-1)*4)+'px)'
+  burst=setTimeout(shift,tick%4===0?1350:105)
+ }
+ burst=setTimeout(shift,640)
+}
 function render(){
  $('nav').innerHTML='&gt;_ SINAL INTERCEPTADO <b>0'+stage+' / 03</b>'
  log.innerHTML=fragments.map((v,i)=>'<div class="row"><small>0'+(i+1)+'</small><strong>'+(i<stage?v:'▧ ▧ ▧ ▧ ▧')+'</strong></div>').join('')
+ clearTimeout(burst)
+ if(stage>0){
+  const first=log.querySelector('strong')
+  first.setAttribute('role','img')
+  first.setAttribute('aria-label','Sinal corrompido')
+  first.innerHTML='<span aria-hidden="true" class="noise" style="display:inline-block;white-space:nowrap">'+fragments[0]+'</span>'
+  if(motion)interfere()
+ }
  btn.textContent=stage===3?'[ REINICIAR ]':'[ DECODIFICAR SINAL 0'+(stage+1)+' ]'
  btn.disabled=false
 }
