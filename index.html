@@ -45,6 +45,64 @@ article a{letter-spacing:1px;font-size:13px}
 article a.osm{background:black;color:#ddd;font:10px monospace;letter-spacing:0;padding:6px}</style>
 <canvas aria-hidden="true"></canvas>
 <header><b><span>///</span> SELAH</b><div>● CONEXÃO INSTÁVEL</div></header>
+<style>
+#boot{padding:0;border:0;background:#020202;color:white;width:100%;height:100%;max-width:none;max-height:none;font:12px monospace;letter-spacing:1px}
+#boot::backdrop{background:black}
+html:has(#boot[open]){overflow:hidden}
+#boot[open]{display:grid;place-items:center;background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 4px),radial-gradient(ellipse at center,#141414,#000 65%)}
+#boot .panel{width:min(80vw,430px)}
+#boot .row{display:flex;justify-content:space-between;align-items:center}
+#boot .key{display:flex;justify-content:space-around;font:bold min(15vw,82px) monospace;position:relative;margin:25px 0;padding:16px 0;color:#909090;background:linear-gradient(white,white) top left/14px 1px,linear-gradient(white,white) top left/1px 14px,linear-gradient(white,white) bottom right/14px 1px,linear-gradient(white,white) bottom right/1px 14px;background-repeat:no-repeat}
+#boot .key:after{content:'';position:absolute;inset:0 0 auto;height:1px;background:#fff9;box-shadow:0 0 9px white;animation:sweep 1.2s ease-in-out infinite alternate}
+@keyframes sweep{to{transform:translateY(min(21vw,120px))}}
+#boot .ok{color:white;text-shadow:0 0 12px #fff6}
+#boot .track{background:#333;height:6px;margin:14px 0;mask:repeating-linear-gradient(90deg,black 0 8px,transparent 8px 10px)}
+#boot .fill{height:100%;background:white;transform-origin:left}
+#boot button{background:none;color:#bbb;font:11px monospace;margin:24px auto 0;width:auto;cursor:pointer}
+#boot button:hover{color:white}
+#boot .hex{color:#999;font-size:11px}
+</style>
+<dialog id="boot" aria-label="Decifrando o sinal">
+<div class="panel">
+<div aria-hidden="true">
+<div class="row"><span>+ SINAL CIFRADO</span><span class="hex"></span></div>
+<div class="key"></div>
+<div class="row"><span class="phase"></span><span class="pct"></span></div>
+<div class="track"><div class="fill"></div></div>
+</div>
+<button type="button">[ PULAR INTRO ]</button>
+</div>
+</dialog>
+<script>
+(()=>{
+ const d=document.getElementById('boot')
+ if(!d.showModal||matchMedia('(prefers-reduced-motion: reduce)').matches){d.remove();return}
+ const find=q=>d.querySelector(q),word='SELAH',chars='01#%&@!?ABCDEF789'
+ const cells=Array.from(word,()=>find('.key').appendChild(document.createElement('span')))
+ const random=n=>chars[Math.floor(Math.random()*n)]
+ const close=()=>{d.close();d.remove()}
+ find('button').onclick=close
+ d.showModal()
+ setTimeout(close,4200)
+ const start=performance.now()
+ function tick(){
+  if(!d.open)return
+  const p=Math.min(100,Math.floor((performance.now()-start)/26))
+  cells.forEach((cell,i)=>{
+   const ok=p>=[14,34,56,80,100][i]
+   cell.className=ok?'ok':''
+   cell.textContent=ok?word[i]:random(chars.length)
+  })
+  find('.hex').textContent=p===100?'[ OK ]':'0x'+Array.from({length:8},()=>Math.floor(Math.random()*16).toString(16).toUpperCase()).join('')
+  find('.phase').textContent=p<18?'INTERCEPTANDO SINAL':p<80?'QUEBRANDO A CIFRA':p<100?'VALIDANDO CHAVE':'ACESSO LIBERADO'
+  find('.pct').textContent=String(p).padStart(3,'0')+'%'
+  find('.fill').style.transform='scaleX('+p/100+')'
+  if(p<100)setTimeout(tick,72)
+  else setTimeout(()=>{if(d.open)d.animate([{opacity:1},{opacity:0}],240).onfinish=close},460)
+ }
+ tick()
+})()
+</script>
 <main>
 <div class="templo"><canvas id="c" aria-label="Templo de partículas em 3D. Arraste para girar."></canvas><button id="pausa">Pausar giro</button></div>
 <h1 data-t="SISTEMA INVADIDO">SISTEMA INVADIDO</h1>
