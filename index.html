@@ -137,11 +137,18 @@ const blocks=[[6.0,[[-209.5,-286.3],[-234.1,-184.6],[-212.8,-178.5],[-189.9,-269
   const ratio=Math.min(2,devicePixelRatio)
   if(cv.width!==Math.round(W*ratio)||cv.height!==Math.round(H*ratio)){cv.width=Math.round(W*ratio);cv.height=Math.round(H*ratio)}
   ctx.setTransform(ratio,0,0,ratio,0,0)
-  const k=Math.max(0,Math.min(1,(u-.54)/.44)),blend=k*k*(3-2*k)
-  const angle=2.74-u*2.18,tilt=.98-.49*blend
+  const ease=(lo,hi)=>{
+   const t=Math.max(0,Math.min(1,(u-lo)/(hi-lo)))
+   return t*t*(3-2*t)
+  }
+  const diagonal=ease(.18,.38),rise=ease(.49,.72),arrival=ease(.72,.94)
+  const heading=Math.PI+Math.atan2(b,a)
+  const angle=heading*(1-diagonal)+2.78*diagonal+.52*rise+.38*arrival
+  const tilt=.44+.17*diagonal+.91*rise-.47*arrival
   si=Math.sin(angle);co=Math.cos(angle);ct=Math.cos(tilt);st=Math.sin(tilt)
-  focus=route.getPointAt(Math.min(1,progress+.067)).lerp(new THREE.Vector3(0,9,0),blend)
-  scale=Math.min(W,H*1.25)/(64+65*(1-Math.min(1,u*4))-11*blend)
+  focus=route.getPointAt(Math.min(1,progress+.055-.019*diagonal))
+  focus.lerp(new THREE.Vector3(0,5*arrival,0),.55*rise+.45*arrival)
+  scale=Math.min(W,H*1.25)/(22+14*diagonal+60*rise-36*arrival)
   ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H)
   for(let i=-400;i<=400;i+=10){
    path([[i,0,-400],[i,0,400]],null,'#1c1c1c')
@@ -192,7 +199,7 @@ const blocks=[[6.0,[[-209.5,-286.3],[-234.1,-184.6],[-212.8,-178.5],[-189.9,-269
    const d=j?1:-1
    face([edges[0][j],edges[1][j],edges[2][j],edges[5][j],edges[6][j],edges[7][j]],'#aaa','#eee')
    face([2,3,4,5].map(i=>edges[i][j]),'#111','#ddd')
-   if(d*(-3.4*Math.cos(u*4))>1)for(let l of [-1.25,1.28]){
+   if(d*(a*si-b*co)>.1)for(let l of [-1.25,1.28]){
     const wheel=(r,i)=>[d*1.01,.39+r*Math.cos(i*Math.PI/10),l+r*Math.sin(i*Math.PI/10)]
     const wheelStart=faces.length;for(let r of [.41,.24,.09])face(Array.from({length:20},(_,i)=>wheel(r,i)),r===.24?'#888':'#060606','#ccc')
     for(let i=0;i<20;i+=5)face([wheel(.07,i),wheel(.23,i+z*8),wheel(.23,i+z*8+1)],'#eee',null)
