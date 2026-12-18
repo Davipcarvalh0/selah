@@ -34,6 +34,10 @@ i{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
 .row strong{color:white;font:700 23px monospace;letter-spacing:4px;overflow-wrap:anywhere;min-width:0}
 .row:nth-child(3) strong{font-size:16px;letter-spacing:1px}
 section{scroll-margin:16px}
+address{font-style:normal;color:white;margin:12px 0}
+iframe{display:block;width:100%;height:clamp(180px,30svh,280px);border:0;filter:grayscale(1)}
+article a{letter-spacing:1px;font-size:13px}
+.row:first-child strong{letter-spacing:1px;font-size:clamp(18px,5vw,23px)}
 </style>
 <canvas aria-hidden="true"></canvas>
 <header><b><span>///</span> SELAH</b><div>● CONEXÃO INSTÁVEL</div></header>
@@ -62,31 +66,16 @@ if(Math.random()<.22){g.fillStyle='#ffffff22';g.fillRect(0,Math.random()*c.heigh
 resize();draw();onresize=()=>{resize();draw()};if(motion)setInterval(draw,110)
 function clock(){$('time').textContent=new Date().toISOString().slice(11,19)+' UTC'}clock();setInterval(clock,1000)
 const log=$('article'),btn=$('section button')
-const fragments=['█#%░//?!','09/01','Localização desconhecida']
-let stage=0,burst
-const noise=['█#%░//?!','▓?@▌##!░','░█//%?!#','!%█░_#▓?','##░?▓/!█']
-function interfere(){
- const el=log.querySelector('.noise')
- if(!el)return
- let tick=0
- function shift(){
-  tick++
-  el.textContent=noise[tick%noise.length]
-  el.style.transform=tick%4===0?'none':'translateX('+((tick%3-1)*4)+'px)'
-  burst=setTimeout(shift,tick%4===0?1350:105)
- }
- burst=setTimeout(shift,640)
-}
+const fragments=['Sala de oração','09/01','Catedral da Reconciliação']
+let stage=0
 function render(){
  $('nav').innerHTML='&gt;_ SINAL INTERCEPTADO <b>0'+stage+' / 03</b>'
  log.innerHTML=fragments.map((v,i)=>'<div class="row"><small>0'+(i+1)+'</small><strong>'+(i<stage?v:'▧ ▧ ▧ ▧ ▧')+'</strong></div>').join('')
- clearTimeout(burst)
- if(stage>0){
-  const first=log.querySelector('strong')
-  first.setAttribute('role','img')
-  first.setAttribute('aria-label','Sinal corrompido')
-  first.innerHTML='<span aria-hidden="true" class="noise" style="display:inline-block;white-space:nowrap">'+fragments[0]+'</span>'
-  if(motion)interfere()
+ if(stage===3){
+  const query=encodeURIComponent('Catedral da Reconciliação Recife')
+  log.insertAdjacentHTML('beforeend',`<address>Rua Alfredo Marcondes, 499<br>Imbiribeira, Recife – PE · 51160-420</address>
+  <iframe title="Mapa da Catedral da Reconciliação" src="https://www.google.com/maps?output=embed&hl=pt-BR&q=${query}" allowfullscreen></iframe>
+  <a href="https://www.google.com/maps/search/?api=1&query=-8.111981%2C-34.9071301" target="_blank" rel="noopener">ABRIR NO GOOGLE MAPS ↗</a>`)
  }
  btn.textContent=stage===3?'[ REINICIAR ]':'[ DECODIFICAR SINAL 0'+(stage+1)+' ]'
  btn.disabled=false
