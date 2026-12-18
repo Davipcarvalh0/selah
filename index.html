@@ -58,8 +58,6 @@ html:has(#boot[open]){overflow:hidden}
 #boot .ok{color:white;text-shadow:0 0 12px #fff6}
 #boot .track{background:#333;height:6px;margin:14px 0;mask:repeating-linear-gradient(90deg,black 0 8px,transparent 8px 10px)}
 #boot .fill{height:100%;background:white;transform-origin:left}
-#boot button{background:none;color:#bbb;font:11px monospace;margin:24px auto 0;width:auto;cursor:pointer}
-#boot button:hover{color:white}
 #boot .hex{color:#999;font-size:11px}
 </style>
 <dialog id="boot" aria-label="Decifrando o sinal">
@@ -70,7 +68,6 @@ html:has(#boot[open]){overflow:hidden}
 <div class="row"><span class="phase"></span><span class="pct"></span></div>
 <div class="track"><div class="fill"></div></div>
 </div>
-<button type="button">[ PULAR INTRO ]</button>
 </div>
 </dialog>
 <script>
@@ -81,7 +78,6 @@ html:has(#boot[open]){overflow:hidden}
  const cells=Array.from(word,()=>find('.key').appendChild(document.createElement('span')))
  const random=n=>chars[Math.floor(Math.random()*n)]
  const close=()=>{d.close();d.remove()}
- find('button').onclick=close
  d.showModal()
  setTimeout(close,4200)
  const start=performance.now()
