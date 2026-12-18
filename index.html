@@ -38,6 +38,10 @@ address{font-style:normal;color:white;margin:12px 0}
 iframe{display:block;width:100%;height:clamp(180px,30svh,280px);border:0;filter:grayscale(1)}
 article a{letter-spacing:1px;font-size:13px}
 .row:first-child strong{letter-spacing:1px;font-size:clamp(18px,5vw,23px)}
+#route{position:relative;overflow:hidden;margin-top:12px;border:1px solid #777;background:black}
+#route canvas{width:100%;height:clamp(260px,40svh,355px);display:block}
+.hud,.target{position:absolute;left:0;right:0;padding:8px 12px;background:#000d;letter-spacing:1px;font:11px monospace;color:white}
+.hud{top:0}.hud b{float:right}.target{bottom:3px;text-align:center}.meter{position:absolute;bottom:0;height:3px;background:white}
 </style>
 <canvas aria-hidden="true"></canvas>
 <header><b><span>///</span> SELAH</b><div>● CONEXÃO INSTÁVEL</div></header>
@@ -68,10 +72,129 @@ function clock(){$('time').textContent=new Date().toISOString().slice(11,19)+' U
 const log=$('article'),btn=$('section button')
 const fragments=['Sala de oração','09/01','Catedral da Reconciliação']
 let stage=0
-function render(){
+function drive(){
+ const screen=document.createElement('div')
+ screen.id='route'
+ screen.innerHTML='<canvas aria-label="Carro em 3D a caminho da Catedral"></canvas><div class="hud">+ RECIFE &nbsp; // &nbsp; GPS_03 <b></b></div><div class="target">CATEDRAL DA RECONCILIAÇÃO</div><div class="meter"></div>'
+ log.append(screen)
+ const cv=screen.querySelector('canvas'),ctx=cv.getContext('2d'),meter=screen.querySelector('.meter'),target=screen.querySelector('.target'),percent=screen.querySelector('b')
+ let done=false,raf,start
+ function finish(){
+  if(done)return
+  done=true;cancelAnimationFrame(raf);render()
+  $('address').scrollIntoView({block:'center',behavior:motion?'smooth':'auto'})
+ }
+ btn.disabled=false;btn.textContent='[ PULAR ANIMAÇÃO ]';btn.onclick=finish
+ btn.scrollIntoView({block:'nearest'})
+ let W,H,f,eye,right,front,up
+ const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),unit=a=>a.map(v=>v/Math.hypot(...a))
+ function project(v){
+  const d=sub(v,eye),z=dot(d,front)
+  return z<.25?null:[W/2+f*dot(d,right)/z,H/2-f*dot(d,up)/z]
+ }
+ function path(points,fill,line='#888',weight=1){
+  const ps=points.map(project)
+  if(ps.includes(null))return
+  ctx.beginPath()
+  for(const p of ps)ctx.lineTo(...p)
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+  if(line){ctx.strokeStyle=line;ctx.lineWidth=weight;ctx.stroke()}
+ }
+ const road=z=>5*Math.sin(z*.066)+2*Math.sin(z*.11)
+ const end=94,ex=road(end)
+ function frame(now){
+  if(done)return
+  if(!start)start=now
+  const u=Math.min(1,(now-start)/6600),q=Math.min(1,u/.92)
+  const progress=(q<.15?q*q/.3:q<.75?q-.075:.8-2*(1-q)**2)/.8
+  const z=end*progress,x=road(z),turn=Math.atan((road(z+.5)-road(z-.5))),a=Math.cos(turn),b=Math.sin(turn)
+  const world=([dx,y,dz])=>[x+a*dx+b*dz,y,z+a*dz-b*dx]
+  W=cv.clientWidth;H=cv.clientHeight
+  const ratio=Math.min(2,devicePixelRatio)
+  if(cv.width!==Math.round(W*ratio)||cv.height!==Math.round(H*ratio)){cv.width=Math.round(W*ratio);cv.height=Math.round(H*ratio)}
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  const lift=Math.max(0,(q-.71)/.29)**2
+  eye=world([-3.4*Math.cos(u*4),3.4+lift*5,-6.4-lift*2])
+  front=unit(sub(world([0,.5,2+lift]),eye))
+  right=unit([front[2],0,-front[0]])
+  up=[right[2]*front[1],Math.hypot(front[0],front[2]),-right[0]*front[1]]
+  f=Math.min(W*.94,H*1.22)
+  const sky=ctx.createLinearGradient(0,0,0,H)
+  sky.addColorStop(0,'#000');sky.addColorStop(.38,'#242424');sky.addColorStop(1,'#040404')
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H)
+  for(let j=0;j<80;j++){ctx.fillStyle='#666';ctx.fillRect((j*137)%W,(j*j*17)%H,1,1)}
+  for(let k=152;k>=z-16;k-=2){
+   const r=road(k),s=road(k+2)
+   path([[-70,0,k],[70,0,k]],null,'#353535')
+   for(let i=-36;i<=36;i+=4)path([[i,0,k],[i,0,k+2]],null,'#333')
+   path([[r-4,0,k],[r+4,0,k],[s+4,0,k+2],[s-4,0,k+2]],'#090909','#111')
+   for(const side of [-1,1]){
+    path([[r+4*side,0,k],[s+4*side,0,k+2]],null,'#bbb',1.4)
+    if(k%6===0)path([[r+2*side,0,k],[s+2*side,0,k+2]],null,'#aaa',1.4)
+    if(k%8===0){
+     const X=r+side*7,h=2+Math.abs(Math.sin(k*4+side))*11
+     const base=[[X,0,k],[X+side*5,0,k],[X+side*5,0,k+5],[X,0,k+5]]
+     const top=base.map(([i,j,l])=>[i,h,l])
+     for(const [i,j] of [[0,3],[0,1]])path([base[i],base[j],top[j],top[i]],'#080808','#555')
+     path(top,'#161616','#777')
+     for(let m=1;m<h;m+=1.25){
+      path([[X,m,k+.5],[X,m,k+4.5]],null,'#444')
+      path([[X+side*.6,m,k],[X+side*3.8,m,k]],null,m%2<1?'#777':'#333')
+     }
+    }
+   }
+   if(k<end)path([[r,.03,k],[s,.03,k+2]],null,'#eee',2)
+  }
+  const dest=[ex,0,end]
+  const pin=project(dest)
+  if(pin){
+   ctx.shadowBlur=9;ctx.shadowColor='white'
+   for(let j=0;j<2;j++){
+    const radius=1.7+((u*8+j*.5)%1)*2
+    path(Array.from({length:41},(_,i)=>[ex+radius*Math.cos(i*Math.PI/20),.04,end+radius*Math.sin(i*Math.PI/20)]),null,'#fff',1.5)
+   }
+   const [px,py]=pin,dy=Math.max(48,py-85)
+   ctx.strokeStyle='white';ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,dy);ctx.stroke()
+   ctx.fillStyle='white';ctx.beginPath();ctx.arc(px,dy,6,0,7);ctx.fill();ctx.shadowBlur=0
+  }
+  // Carro em coordenadas locais, com rodas e carroceria em perspectiva
+  const faces=[]
+  function face(ps,color,stroke){
+   const pts=ps.map(world)
+   faces.push([pts.reduce((s,v)=>s+dot(sub(v,eye),front),0)/pts.length,pts,color,stroke])
+  }
+  const rings=[[-2,.87,.28,1.84],[-1.92,.97,.78,1.8],[-1.36,.96,.94,1.55],[-.68,.71,1.44,.75],[.55,.7,1.44,.62],[1.29,.93,.85,1.37],[2,.88,.72,1.88],[2,.85,.27,1.88]]
+  const edges=rings.map(([l,w,h])=>[[-w,h,l],[w,h,l]])
+  for(let i=0;i<7;i++)face([...edges[i],edges[i+1][1],edges[i+1][0]],['#161616','#888','#0a0a0a','#eee','#222','#bbb','#444'][i],'#eee')
+  for(let j of [0,1]){
+   const d=j?1:-1
+   face([edges[0][j],edges[1][j],edges[2][j],edges[5][j],edges[6][j],edges[7][j]],'#aaa','#eee')
+   face([2,3,4,5].map(i=>edges[i][j]),'#111','#ddd')
+   if(d*(-3.4*Math.cos(u*4))>1)for(let l of [-1.25,1.28]){
+    const wheel=(r,i)=>[d*1.01,.39+r*Math.cos(i*Math.PI/10),l+r*Math.sin(i*Math.PI/10)]
+    const wheelStart=faces.length;for(let r of [.41,.24,.09])face(Array.from({length:20},(_,i)=>wheel(r,i)),r===.24?'#888':'#060606','#ccc')
+    for(let i=0;i<20;i+=5)face([wheel(.07,i),wheel(.23,i+z*8),wheel(.23,i+z*8+1)],'#eee',null)
+    for(let k=wheelStart;k<faces.length;k++)faces[k][0]=-k
+   }
+  }
+  faces.sort((a,b)=>b[0]-a[0]).forEach(([,ps,c,l])=>path(ps,c,l))
+  ctx.shadowColor='#fff';ctx.shadowBlur=7
+  for(let d of [-1,1])path([[d*.16,.61,-1.97],[d*.81,.61,-1.97]].map(world),null,'white',3)
+  ctx.shadowBlur=0
+  percent.textContent=Math.floor(progress*100)+'%'
+  meter.style.width=progress*100+'%'
+  target.textContent=q===1?'✓ DESTINO LOCALIZADO':'→ CATEDRAL DA RECONCILIAÇÃO'
+  if(u===1)finish();else raf=requestAnimationFrame(frame)
+ }
+ raf=requestAnimationFrame(frame)
+}
+
+function render(travel=false){
+ btn.onclick=decodeSignal
  $('nav').innerHTML='&gt;_ SINAL INTERCEPTADO <b>0'+stage+' / 03</b>'
  log.innerHTML=fragments.map((v,i)=>'<div class="row"><small>0'+(i+1)+'</small><strong>'+(i<stage?v:'▧ ▧ ▧ ▧ ▧')+'</strong></div>').join('')
  if(stage===3){
+  if(travel && motion)return drive()
   const query=encodeURIComponent('Catedral da Reconciliação Recife')
   log.insertAdjacentHTML('beforeend',`<address>Rua Alfredo Marcondes, 499<br>Imbiribeira, Recife – PE · 51160-420</address>
   <iframe title="Mapa da Catedral da Reconciliação" src="https://www.google.com/maps?output=embed&hl=pt-BR&q=${query}" allowfullscreen></iframe>
@@ -80,7 +203,7 @@ function render(){
  btn.textContent=stage===3?'[ REINICIAR ]':'[ DECODIFICAR SINAL 0'+(stage+1)+' ]'
  btn.disabled=false
 }
-btn.onclick=()=>{
+function decodeSignal(){
  if(stage===3){stage=0;render();return}
  btn.disabled=true
  const slot=log.querySelectorAll('strong')[stage],value=fragments[stage]
@@ -91,7 +214,7 @@ btn.onclick=()=>{
   if(motion)slot.textContent=value.slice(0,n)+Array.from({length:value.length-n},()=>'01#%X7'[Math.floor(Math.random()*6)]).join('')
   btn.textContent='DECODIFICANDO '+Math.floor(frame*100/22)+'%'
   if(frame===22){
-   clearInterval(timer);stage++;render()
+   clearInterval(timer);stage++;render(true)
    btn.scrollIntoView({block:'nearest'})
   }
  },motion?65:5)
